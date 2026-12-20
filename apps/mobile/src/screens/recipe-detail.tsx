@@ -1,18 +1,26 @@
 import { useRecipe } from '@double-batch/core';
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FavoriteButton } from '@/components/favorite-button';
 import { colors } from '@/theme';
 
 export function RecipeDetail({ id }: { id: string }) {
   const { data: recipe, isPending, isError } = useRecipe(id);
+  const insets = useSafeAreaInsets();
+  // iOS pads for the home indicator through contentInsetAdjustmentBehavior;
+  // Android draws edge-to-edge, so the content must clear the navigation bar itself.
+  const bottomInset = Platform.OS === 'android' ? insets.bottom : 0;
 
   if (isPending) return <Text style={styles.status}>Loading recipe…</Text>;
   if (isError || !recipe) return <Text style={styles.status}>Could not load this recipe.</Text>;
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={[styles.content, { paddingBottom: styles.content.padding + bottomInset }]}
+    >
       <Stack.Screen options={{ title: recipe.name }} />
       <Image source={recipe.thumbnail} style={styles.image} transition={200} />
 
